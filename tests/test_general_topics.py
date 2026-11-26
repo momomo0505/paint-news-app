@@ -22,15 +22,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.collect_news import Article
+from scripts.collect_news import Article, _is_listing_page_title
+from scripts.config import DOMESTIC_SITE_SPECIFIC_KEYWORDS, GENERAL_TOPIC_RSS_KEYWORDS
 from scripts.general_topics import (
     _looks_like_market_report,
+    drop_articles_matching_manual,
     drop_duplicate_topics,
     is_same_topic,
     is_stale_topic,
     load_manual_topics,
+    load_published_manual_domestic,
     mark_manual_topics_published,
     parse_article_metadata,
+    strip_source_suffix,
 )
 
 _passed = 0
@@ -236,6 +240,122 @@ def test_stale_topics() -> None:
         check(f"残す: {t[:30]}", not is_stale_topic(t), t)
 
 
+def test_not_before() -> None:
+    print("--- 掲載開始日（not_before）の指定 ---")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "manual_domestic.json"
+        path.write_text(
+            json.dumps(
+                {"topics": [
+                    {"url": "https://example.com/next", "not_before": "2026-11-30"},
+                    {"url": "https://example.com/now"},
+                ]},
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        before = [e["url"] for e in load_manual_topics(path, report_date="2026-11-26")]
+        check("指定日より前の号には載せない", before == ["https://example.com/now"], str(before))
+        on_day = [e["url"] for e in load_manual_topics(path, report_date="2026-11-30")]
+        check("指定日の号には載せる", "https://example.com/next" in on_day, str(on_day))
+        later = [e["url"] for e in load_manual_topics(path, report_date="2026-12-01")]
+        check("指定日を過ぎても未掲載なら載せる", "https://example.com/next" in later, str(later))
+
+
+def test_manual_domestic() -> None:
+    print("--- 国内ニュースの手動登録 ---")
+
+    # 見出し末尾の媒体名を落とす
+    src = "ニュースイッチ by 日刊工業新聞社"
+    base = "山善・YUASA・椿本興業…機械・工具商社8社の通期見通し、全社増収営業増益の理由"
+    check("「 - 媒体名」を落とす", strip_source_suffix(f"{base} - {src}", src) == base)
+    check("「 媒体名」（空白区切り）を落とす", strip_source_suffix(f"{base} {src}", src) == base)
+    check("媒体名が不明でも「｜サイト名」を落とす", strip_source_suffix(f"{base}｜{src}") == base)
+    check("媒体名が無い見出しはそのまま", strip_source_suffix(base, src) == base)
+
+    def art(title: str, url: str, source: str = src) -> Article:
+        return Article(title=title, description="", url=url, source=source, published_at="2026-11-26T06:01:00+09:00")
+
+    manual = [art(base, "https://newswitch.jp/p/50913")]
+    auto = [
+        # 同じ記事（Google News 経由なので URL が違い、見出しに媒体名が付く）
+        art(f"{base} - {src}", "https://news.google.com/rss/articles/AAA"),
+        # 同じ記事（URL が同じ・末尾スラッシュ違い）
+        art("別の見出しになっていても URL が同じ", "https://newswitch.jp/p/50913/"),
+        # 別の記事（同じ媒体・似た分野）
+        art(f"原料高騰に伴う値上げが寄与…塗料3社の通期見通し、全社増収 - {src}", "https://news.google.com/rss/articles/BBB"),
+        art(f"三菱自動車が120億円投資、新塗装工場の全容 - {src}", "https://news.google.com/rss/articles/CCC"),
+    ]
+    kept = drop_articles_matching_manual(auto, manual)
+    kept_titles = [a.title[:12] for a in kept]
+    check("手動登録と同じ記事は自動収集側から外す", len(kept) == 2, str(kept_titles))
+    check("別の記事（塗料3社）は残す", any("塗料3社" in a.title for a in kept), str(kept_titles))
+    check("別の記事（塗装工場）は残す", any("塗装工場" in a.title for a in kept), str(kept_titles))
+    check("手動登録が無ければ何も外さない", drop_articles_matching_manual(auto, []) == auto)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "manual_domestic.json"
+        path.write_text(
+            json.dumps(
+                {"topics": [
+                    {"url": "https://newswitch.jp/p/50913", "title": base, "not_before": "2026-11-30"},
+                    {"url": "https://example.com/no-title"},
+                ]},
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        check("掲載前は「掲載済み」リストが空", load_published_manual_domestic("2026-11-30", path) == [])
+
+        # 11/30 号に載せた → 掲載済みにする（見出し未記入のものには見出しも書き残す）
+        mark_manual_topics_published(
+            ["https://newswitch.jp/p/50913", "https://example.com/no-title"],
+            "2026-11-30",
+            path,
+            titles={"https://example.com/no-title": "あとから分かった見出し"},
+        )
+        saved = json.loads(path.read_text(encoding="utf-8"))["topics"]
+        check("見出しが書き残される", saved[1].get("title") == "あとから分かった見出し", str(saved[1]))
+        check("登録時の見出しは上書きしない", saved[0].get("title") == base)
+
+        # 同じ日の作り直しでは「今回載せる分」。翌週は「掲載済み」として自動収集から外す
+        check("同じ日の作り直しでは掲載対象", len(load_manual_topics(path, report_date="2026-11-30")) == 2)
+        check("同じ日は「掲載済み」扱いにしない", load_published_manual_domestic("2026-11-30", path) == [])
+        check("翌週は掲載対象から外れる", load_manual_topics(path, report_date="2026-12-07") == [])
+        past = load_published_manual_domestic("2026-12-07", path)
+        check("翌週は「掲載済み」として返る", [p.url for p in past] == ["https://newswitch.jp/p/50913", "https://example.com/no-title"])
+        next_week = drop_articles_matching_manual(auto, past)
+        check("翌週の自動収集で同じ記事を拾っても再掲しない", len(next_week) == 2, str([a.title[:12] for a in next_week]))
+
+
+def test_listing_page() -> None:
+    print("--- 記事一覧ページの除外 ---")
+    check("「○○のニュース一覧」は除外", _is_listing_page_title("静岡市のニュース一覧｜ニュースイッチ by 日刊工業新聞社"))
+    check("「○○の記事一覧」は除外", _is_listing_page_title("デル・テクノロジーズの記事一覧 - ニュースイッチ"))
+    check("普通の記事は残す", not _is_listing_page_title("三菱自動車が120億円投資、新塗装工場の全容"))
+
+
+def test_newswitch_keywords() -> None:
+    print("--- ニュースイッチの検索設定 ---")
+    domestic = [k for k in DOMESTIC_SITE_SPECIFIC_KEYWORDS if "site:newswitch.jp" in k]
+    general = [k for k in GENERAL_TOPIC_RSS_KEYWORDS if "site:newswitch.jp" in k]
+    check("国内ニュースの検索にニュースイッチがある", len(domestic) >= 1, str(domestic))
+    check("国内ニュース側に「塗装」の検索がある", any("塗装" in k for k in domestic), str(domestic))
+    check("気になる話題の検索にニュースイッチがある", len(general) >= 1, str(general))
+    check("古い記事を拾わない期間指定がある", all("when:" in k for k in domestic + general), str(domestic + general))
+
+
+def test_manual_domestic_file() -> None:
+    print("--- docs/manual_domestic.json の中身 ---")
+    path = ROOT / "docs" / "manual_domestic.json"
+    check("ファイルがある", path.exists())
+    if not path.exists():
+        return
+    data = json.loads(path.read_text(encoding="utf-8"))
+    urls = [e.get("url") for e in data.get("topics", [])]
+    check("ニュースイッチの記事が登録されている", "https://newswitch.jp/p/50913" in urls, str(urls))
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -244,6 +364,11 @@ def main() -> None:
     test_parse_metadata()
     test_duplicate_topics()
     test_stale_topics()
+    test_not_before()
+    test_manual_domestic()
+    test_listing_page()
+    test_newswitch_keywords()
+    test_manual_domestic_file()
 
     print(f"\n結果: OK {_passed} / FAIL {_failed}")
     sys.exit(1 if _failed else 0)

@@ -33,7 +33,13 @@ from scripts.collect_news import (
     collect_self_mention_news,
     resolve_google_news_urls,
 )
-from scripts.config import DOCS_DIR, LOG_LEVEL, MAX_ARTICLES, MAX_DOMESTIC_ARTICLES
+from scripts.config import (
+    DOCS_DIR,
+    LOG_LEVEL,
+    MANUAL_DOMESTIC_PATH,
+    MAX_ARTICLES,
+    MAX_DOMESTIC_ARTICLES,
+)
 from scripts.dedup_history import filter_already_published, load_published_history
 
 # 自社メンション履歴ファイルパス
@@ -60,7 +66,13 @@ def _save_self_mention_history(urls: set[str]) -> None:
         _json.dumps({"reported_urls": sorted(urls)}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-from scripts.general_topics import collect_general_topics, mark_manual_topics_published
+from scripts.general_topics import (
+    collect_general_topics,
+    drop_articles_matching_manual,
+    load_manual_domestic_articles,
+    load_published_manual_domestic,
+    mark_manual_topics_published,
+)
 from scripts.generate_html import generate_weekly_report
 from scripts.quality_gate import filter_untranslatable_articles, run_quality_gate
 from scripts.send_email import send_notification
@@ -254,13 +266,42 @@ def run_pipeline(
     logger.info("")
     logger.info("━━━ Step 2/6: 国内ニュース収集 ━━━")
 
+    # 国内ニュース欄に必ず載せる手動登録記事（docs/manual_domestic.json）
+    manual_domestic: list[Article] = []
+
     if dry_run:
         domestic_articles: list[Article] = []
         logger.info("ドライラン: 国内ニュース収集スキップ")
     else:
+        # 手動登録記事を先に読み込む。ここで失敗しても通常の収集は続ける
+        try:
+            manual_domestic = load_manual_domestic_articles(report_date=today_str)
+            if manual_domestic:
+                logger.info("国内ニュース手動登録: %d 件", len(manual_domestic))
+        except Exception as exc:
+            logger.error("国内ニュース手動登録の読み込みエラー: %s", exc)
+            manual_domestic = []
+
+        # 自動収集の結果から外す記事 = 今回手動で載せる記事 + 過去の号で手動掲載済みの記事。
+        # 後者を含めるのは「1回だけ載せる」と決めた記事が、翌週の自動収集で
+        # もう一度拾われて再掲されるのを防ぐため
+        try:
+            manual_exclusions = manual_domestic + load_published_manual_domestic(
+                report_date=today_str
+            )
+        except Exception as exc:
+            logger.error("手動掲載済み記事の読み込みエラー: %s", exc)
+            manual_exclusions = list(manual_domestic)
+
         try:
             domestic_articles = collect_domestic_news()
             logger.info("国内ニュース収集完了: %d 件", len(domestic_articles))
+
+            # 手動登録した記事が自動収集でも見つかった場合は、自動収集側を外す
+            # （同じ記事が 2 回載るのを防ぐ。今回載せる手動登録分は後で先頭に足す）
+            domestic_articles = drop_articles_matching_manual(
+                domestic_articles, manual_exclusions
+            )
 
             # ── 過去週掲載済みを除外（Claude API 呼び出し前に実施してコスト削減）──
             if domestic_articles and past_articles:
@@ -299,6 +340,11 @@ def run_pipeline(
                 domestic_articles = deduplicate_articles(domestic_articles, language="ja")
                 logger.info("重複除去後: %d件", len(domestic_articles))
 
+            # 手動登録記事を先頭に足す。
+            # 関連性フィルタ・過去掲載チェック・重複除去の「後」に足すことで、
+            # 途中で外されず必ず残る。先頭に置くのは、下の件数上限で切られないため
+            domestic_articles = manual_domestic + domestic_articles
+
             # 掲載件数の上限はフィルタ通過後に適用する
             # （先に切ると無関係な新着記事で枠が埋まり、関連記事が押し出される）
             if len(domestic_articles) > MAX_DOMESTIC_ARTICLES:
@@ -309,6 +355,14 @@ def run_pipeline(
             if domestic_articles:
                 domestic_articles = resolve_google_news_urls(domestic_articles)
 
+            # URL が実際の記事 URL に変わったので、手動登録と同じ記事が
+            # 自動収集側に残っていないかもう一度確認する
+            if manual_exclusions:
+                auto_only = [a for a in domestic_articles if a not in manual_domestic]
+                domestic_articles = manual_domestic + drop_articles_matching_manual(
+                    auto_only, manual_exclusions
+                )
+
             if domestic_articles:
                 logger.info("国内ニュース一括要約中...")
                 domestic_articles = summarize_domestic_articles(domestic_articles)
@@ -317,6 +371,17 @@ def run_pipeline(
         except Exception as exc:
             logger.error("国内ニュース収集エラー: %s", exc)
             domestic_articles = []
+
+        # 自動収集が途中で失敗しても、手動登録記事だけは必ず載せる
+        missing = [m for m in manual_domestic if m not in domestic_articles]
+        if missing:
+            domestic_articles = missing + domestic_articles
+        for m in manual_domestic:
+            # 要約が作れなかった場合は、記事ページの説明文をそのまま使う
+            if not m.title_ja:
+                m.title_ja = m.title
+            if not m.summary_ja:
+                m.summary_ja = m.description[:150] if m.description else ""
 
     # ────────────────────────────────────────
     # Step 3: 海外ニュース収集
@@ -494,6 +559,22 @@ def run_pipeline(
     except Exception as exc:
         # ゲート自体の障害でレポート配信を止めない（従来の掲載内容のまま続行）
         logger.error("品質ゲート実行エラー（スキップして続行）: %s", exc)
+
+    # 国内ニュースの手動登録記事を掲載済みにする（次回以降は載せない = 1回きり）。
+    # 品質ゲートの後に行うのは、ゲートで外された記事まで「掲載済み」にしないため
+    if manual_domestic and not dry_run:
+        published_manual_urls = [m.url for m in manual_domestic if m in domestic_articles]
+        not_published = [m.title for m in manual_domestic if m not in domestic_articles]
+        for title in not_published:
+            logger.warning("手動登録した国内記事が掲載されませんでした: %s", title[:60])
+        if published_manual_urls:
+            mark_manual_topics_published(
+                published_manual_urls,
+                today_str,
+                path=MANUAL_DOMESTIC_PATH,
+                # 見出しも書き残す（翌週以降、同じ記事を自動収集で拾わないための照合用）
+                titles={m.url: m.title for m in manual_domestic},
+            )
 
     if save_json:
         # 話題ニュースも保存しておくと、翌週以降の「過去掲載済み」判定に使われ

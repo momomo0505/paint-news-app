@@ -167,6 +167,12 @@ DOMESTIC_SITE_SPECIFIC_KEYWORDS = [
     "site:newsdig.tbs.co.jp 塗装 OR 塗料 OR 板金 OR 補修",
     # FNN（フジニュースネットワーク）
     "site:fnn.jp 塗装 OR 塗料 OR 板金 OR 建築塗装",
+    # ニュースイッチ（日刊工業新聞社）— 塗装・塗料に直接関わる記事
+    # ※ 末尾の when:14d は「直近14日以内」の指定。これが無いと数年前の記事が
+    #   上位に混ざり、取得件数の枠を古い記事が埋めてしまう。
+    "site:newswitch.jp 塗装 OR 塗料 OR 塗装ロボット OR 表面処理 OR 粉体塗装 when:14d",
+    # ニュースイッチ — 顧客業界（機械・自動車・建機・造船など）の設備投資・業績動向
+    "site:newswitch.jp 設備投資 OR 工作機械 OR 機械商社 OR 自動車部品 OR 建機 OR 造船 when:14d",
 ]
 
 # 塗装業界専門サイト（直接スクレイピングで全記事を収集）
@@ -384,6 +390,8 @@ GENERAL_TOPIC_RSS_KEYWORDS = [
     # テスラ（空飛ぶロードスター以外の新しい話題を拾う。除外は下の EXCLUDE で指定）
     "テスラ 新型 OR 発表 OR 公開",
     "テスラ ロボタクシー OR オプティマス OR 自動運転",
+    # ニュースイッチ（日刊工業新聞社）— ものづくり・技術系の話題（when:7d = 直近7日以内）
+    "site:newswitch.jp ロボット OR AI OR 宇宙 OR 世界初 OR 新技術 OR 新開発 when:7d",
 ]
 
 # 気になる話題から外す「古くなった話題」。
@@ -414,6 +422,10 @@ GENERAL_TOPIC_SIMILARITY_THRESHOLD = 0.35
 
 # 手動登録ファイル（掲載したい URL をここに書いておくと次回レポートに載る）
 MANUAL_TOPICS_PATH = DOCS_DIR / "manual_topics.json"
+
+# 国内ニュース用の手動登録ファイル。書き方は manual_topics.json と同じ。
+# ここに書いた URL は次回レポートの「国内塗装業界ニュース」に 1 回だけ必ず載る。
+MANUAL_DOMESTIC_PATH = DOCS_DIR / "manual_domestic.json"
 
 # 除外するドメイン（低品質・無関係なソースを除外）
 EXCLUDED_DOMAINS = [

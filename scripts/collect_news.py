@@ -400,6 +400,17 @@ def _parse_rss_date(entry: Any) -> datetime | None:
     return None
 
 
+def _is_listing_page_title(title: str) -> bool:
+    """
+    見出しが記事ではなく「記事一覧ページ」のものなら True。
+
+    サイト指定検索（site:newswitch.jp など）では
+    「静岡市のニュース一覧｜ニュースイッチ」のようなタグ別の一覧ページが
+    記事に混ざって返ってくるため、掲載候補から外す。
+    """
+    return "のニュース一覧" in title or "の記事一覧" in title
+
+
 def _clean_rss_summary(html: str) -> str:
     """Google News RSSの要約HTMLからテキストを抽出する。"""
     text = re.sub(r"<[^>]+>", "", html)
@@ -720,7 +731,7 @@ def collect_site_specific_domestic_news() -> list[Article]:
                 continue
 
             title = getattr(entry, "title", "").strip()
-            if not title:
+            if not title or _is_listing_page_title(title):
                 continue
 
             summary_html = getattr(entry, "summary", "") or ""

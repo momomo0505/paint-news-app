@@ -48,6 +48,7 @@ from scripts.collect_news import (
     Article,
     _clean_rss_summary,
     _deduplicate_articles,
+    _is_listing_page_title,
     _parse_rss_date,
     resolve_google_news_urls,
 )
@@ -60,6 +61,7 @@ from scripts.config import (
     GENERAL_TOPIC_ITEMS_PER_KEYWORD,
     GENERAL_TOPIC_RSS_KEYWORDS,
     GENERAL_TOPIC_SIMILARITY_THRESHOLD,
+    MANUAL_DOMESTIC_PATH,
     MANUAL_TOPICS_PATH,
     MAX_GENERAL_TOPICS,
 )
@@ -119,26 +121,51 @@ def load_manual_topics(path=MANUAL_TOPICS_PATH, report_date: str | None = None) 
     "published" が空のものに加えて、"published" が今回のレポート日付（report_date）と
     同じものも「未掲載」として扱う。同じ号を作り直したとき（手動での再生成の直後に
     GitHub Actions が同じ日に走った場合など）に、手動登録した記事が消えないようにするため。
+
+    "not_before"（YYYY-MM-DD）が書かれたエントリは、その日付より前のレポートには
+    載せない。「次の月曜の号に載せたい」記事が、それより前の試し実行で
+    先に掲載済みになってしまうのを防ぐため。
     """
+    # レポート日付が渡されなければ今日（日本時間）の日付で判定する
+    today = report_date or datetime.now(JST).strftime("%Y-%m-%d")
     pending = [
         e for e in _read_manual_file(path)
-        if not e.get("published") or (report_date and e.get("published") == report_date)
+        if (not e.get("published") or (report_date and e.get("published") == report_date))
+        # 日付は YYYY-MM-DD 形式なので、文字列のまま大小比較できる
+        and not (e.get("not_before") and str(e["not_before"]) > today)
     ]
     if pending:
         logger.info("手動登録トピック: %d 件（未掲載）", len(pending))
     return pending
 
 
-def mark_manual_topics_published(urls: list[str], date_str: str, path=MANUAL_TOPICS_PATH) -> None:
-    """掲載済みの手動登録エントリに published 日付を書き込む。"""
+def mark_manual_topics_published(
+    urls: list[str],
+    date_str: str,
+    path=MANUAL_TOPICS_PATH,
+    titles: dict[str, str] | None = None,
+) -> None:
+    """
+    掲載済みの手動登録エントリに published 日付を書き込む。
+
+    titles（URL → 見出し）を渡すと、見出しが未記入のエントリに見出しも書き残す。
+    翌週以降に「同じ記事を自動収集でもう一度拾わない」ための照合に使う。
+    """
     if not urls or not path.exists():
         return
     entries = _read_manual_file(path)
     targets = {u.strip().rstrip("/") for u in urls}
+    title_by_url = {u.strip().rstrip("/"): t for u, t in (titles or {}).items()}
     changed = False
     for entry in entries:
-        if entry.get("url", "").strip().rstrip("/") in targets and entry.get("published") != date_str:
+        key = entry.get("url", "").strip().rstrip("/")
+        if key not in targets:
+            continue
+        if entry.get("published") != date_str:
             entry["published"] = date_str
+            changed = True
+        if not entry.get("title") and title_by_url.get(key):
+            entry["title"] = title_by_url[key]
             changed = True
     if changed:
         path.write_text(
@@ -226,6 +253,129 @@ def _manual_entry_to_article(entry: dict, session: requests.Session) -> Article:
 
 
 # ──────────────────────────────────────────────
+# 国内ニュース用の手動登録（docs/manual_domestic.json）
+# ──────────────────────────────────────────────
+# 見出しの末尾に付く媒体名を落とすための区切り文字
+# （例: 「記事タイトル - ニュースイッチ」「記事タイトル｜ニュースイッチ」）
+_TITLE_SOURCE_SEPARATORS = (" - ", " | ", "｜", "|")
+
+
+def strip_source_suffix(title: str, source: str = "") -> str:
+    """
+    見出しの末尾に付いた媒体名を取り除く。
+
+    Google News の見出しは「記事タイトル - 媒体名」、記事ページの見出しは
+    「記事タイトル 媒体名」のように媒体名が後ろに付くことがある。
+    そのまま載せると見出しが長くなり、同じ記事かどうかの比較もしづらいので外す。
+    """
+    title = title.strip()
+    # 媒体名が分かっている場合: 末尾がその媒体名ならそこを落とす
+    if source and title.endswith(source) and len(title) > len(source):
+        return title[: -len(source)].rstrip(" -|｜–—")
+    # 媒体名が分からない場合: 区切り文字の後ろが短い（=媒体名らしい）なら落とす
+    for sep in _TITLE_SOURCE_SEPARATORS:
+        if sep in title:
+            head, _, tail = title.rpartition(sep)
+            if head and len(tail) < 40:
+                title = head.strip()
+            break
+    return title
+
+
+def load_manual_domestic_articles(
+    report_date: str | None = None,
+    path=MANUAL_DOMESTIC_PATH,
+    session: requests.Session | None = None,
+) -> list[Article]:
+    """
+    国内ニュース欄に必ず載せる手動登録記事を Article のリストで返す。
+
+    「気になる話題」の手動登録との違い:
+      - 概要は記事ページに書かれている説明文を優先する
+        （note は登録者のメモ扱い。ページから取れなかったときだけ代わりに使う）
+      - 国内ニュース欄にそのまま並べるので、「手動」の印（category）は付けない
+    """
+    session = session or requests.Session()
+    articles: list[Article] = []
+    for entry in load_manual_topics(path=path, report_date=report_date):
+        url = entry["url"].strip()
+        meta = fetch_article_metadata(url, session) or {}
+        source = meta.get("source") or urlparse(url).netloc
+        # 見出しは登録時に書いたものを優先。無ければページの見出しから媒体名を外して使う
+        title = (entry.get("title") or "").strip() or strip_source_suffix(
+            meta.get("title") or url, source
+        )
+        article = Article(
+            title=title,
+            description=meta.get("description") or entry.get("note") or "",
+            url=url,
+            source=source,
+            published_at=meta.get("published_at") or datetime.now(JST).isoformat(),
+            skip_filter=True,  # 関連性フィルタを通さず必ず載せる
+        )
+        articles.append(article)
+    return articles
+
+
+def load_published_manual_domestic(
+    report_date: str | None = None,
+    path=MANUAL_DOMESTIC_PATH,
+) -> list[Article]:
+    """
+    過去の号で掲載済みの手動登録記事を返す（照合専用。ページ取得はしない）。
+
+    国内ニュースは直近 14 日分を集めるので、月曜に手動で載せた記事が
+    翌週の自動収集でもう一度見つかることがある。「1 回だけ載せる」約束を
+    守るため、掲載済みの手動登録記事は自動収集の結果から外す。
+    その照合相手（URL と見出し）をここで用意する。
+    """
+    return [
+        Article(
+            title=str(e.get("title") or ""),
+            description="",
+            url=e["url"].strip(),
+            source="",
+            published_at="",
+        )
+        for e in _read_manual_file(path)
+        # 今回の号と同じ日付のものは「今回載せる分」なので対象外
+        if e.get("published") and e.get("published") != report_date
+    ]
+
+
+def drop_articles_matching_manual(
+    articles: list[Article],
+    manual_articles: list[Article],
+    threshold: float = 0.8,
+) -> list[Article]:
+    """
+    自動収集した記事のうち、手動登録記事と同じ記事を取り除く。
+
+    手動登録した記事が自動収集（Google News 経由）でも見つかることがあり、
+    そのままだと同じ記事が 2 回載ってしまう。URL が同じ、または見出しが
+    ほぼ同じ（媒体名を外して比べる）ものを「同じ記事」とみなして外す。
+    """
+    if not manual_articles:
+        return articles
+    manual_urls = {m.url.strip().rstrip("/") for m in manual_articles}
+    # 見出しが空のもの（URL だけ登録された掲載済み記事）は見出し比較の対象にしない
+    manual_titles = [
+        strip_source_suffix(m.title, m.source) for m in manual_articles if m.title.strip()
+    ]
+
+    kept: list[Article] = []
+    for a in articles:
+        same_url = a.url.strip().rstrip("/") in manual_urls
+        auto_title = strip_source_suffix(a.title, a.source)
+        same_title = any(topic_similarity(auto_title, t) >= threshold for t in manual_titles)
+        if same_url or same_title:
+            logger.info("手動登録記事と同じため自動収集分を除外: %s", a.title[:50])
+            continue
+        kept.append(a)
+    return kept
+
+
+# ──────────────────────────────────────────────
 # 自動収集（Google News RSS）
 # ──────────────────────────────────────────────
 # 「市場規模が○○億ドルに」のような市場予測レポート・PR 記事の見出しパターン。
@@ -296,6 +446,8 @@ def collect_general_topic_candidates() -> list[Article]:
             title = getattr(entry, "title", "").strip()
             link = getattr(entry, "link", "") or ""
             if not title or not link:
+                continue
+            if _is_listing_page_title(title):
                 continue
             if any(d in link for d in EXCLUDED_DOMAINS):
                 continue
