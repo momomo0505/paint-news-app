@@ -35,6 +35,7 @@ from scripts.collect_news import (
 )
 from scripts.config import (
     DOCS_DIR,
+    DOMESTIC_HISTORY_WEEKS,
     LOG_LEVEL,
     MANUAL_DOMESTIC_PATH,
     MAX_ARTICLES,
@@ -162,13 +163,27 @@ def _create_dummy_articles() -> list[Article]:
 # ──────────────────────────────────────────────
 # 結果の保存（デバッグ用）
 # ──────────────────────────────────────────────
-def _save_articles_json(articles: list[Article]) -> None:
-    """翻訳済み記事をJSONファイルに保存する（デバッグ・ログ用）。"""
+def _save_articles_json(sections: dict[str, list[Article]]) -> None:
+    """
+    今回の号に載せた記事を JSON ファイルに保存する。
+
+    このファイルは翌週以降の「過去に載せた記事」の記録として使われる
+    （dedup_history.load_published_history が読み込む）。
+    ここに保存されていない欄の記事は、翌週また載ってしまうので注意。
+
+    Args:
+        sections: 欄の名前（"国内" "海外" "話題"）→ その欄に載せた記事のリスト。
+                  欄の名前は "section" として各記事に書き添える（あとで見分けるため）
+    """
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     now_jst = datetime.now(JST)
     json_path = DOCS_DIR / f"articles-{now_jst.strftime('%Y-%m-%d')}.json"
 
-    data = [a.to_dict() for a in articles]
+    data = [
+        {**a.to_dict(), "section": label}
+        for label, articles in sections.items()
+        for a in articles
+    ]
     json_path.write_text(
         json.dumps(data, ensure_ascii=False, indent=2),
         encoding="utf-8",
@@ -293,6 +308,18 @@ def run_pipeline(
             logger.error("手動掲載済み記事の読み込みエラー: %s", exc)
             manual_exclusions = list(manual_domestic)
 
+        # 国内ニュース用の「過去に載せた記事」の記録。
+        # 他の欄（4号分）より長く、DOMESTIC_HISTORY_WEEKS 号分さかのぼる
+        try:
+            domestic_past = load_published_history(
+                DOCS_DIR,
+                exclude_date=today_str,  # 今日の号の作り直しでは今日の分と比べない
+                n_weeks=DOMESTIC_HISTORY_WEEKS,
+            )
+        except Exception as exc:
+            logger.error("国内ニュースの掲載履歴の読み込みエラー: %s", exc)
+            domestic_past = past_articles
+
         try:
             domestic_articles = collect_domestic_news()
             logger.info("国内ニュース収集完了: %d 件", len(domestic_articles))
@@ -304,10 +331,15 @@ def run_pipeline(
             )
 
             # ── 過去週掲載済みを除外（Claude API 呼び出し前に実施してコスト削減）──
-            if domestic_articles and past_articles:
+            # distinguish_numbers=True: 見出しが似ていても数字が違えば別の記事として残す
+            # （株価・決算・連載など、型が同じで数字だけ違う新しい記事を消さないため）
+            if domestic_articles and domestic_past:
                 logger.info("━━ 過去週重複除外（国内）━━")
                 domestic_articles, _ = filter_already_published(
-                    domestic_articles, past_articles, language="ja"
+                    domestic_articles,
+                    domestic_past,
+                    language="ja",
+                    distinguish_numbers=True,
                 )
 
             if domestic_articles:
@@ -355,13 +387,21 @@ def run_pipeline(
             if domestic_articles:
                 domestic_articles = resolve_google_news_urls(domestic_articles)
 
-            # URL が実際の記事 URL に変わったので、手動登録と同じ記事が
-            # 自動収集側に残っていないかもう一度確認する
-            if manual_exclusions:
-                auto_only = [a for a in domestic_articles if a not in manual_domestic]
-                domestic_articles = manual_domestic + drop_articles_matching_manual(
-                    auto_only, manual_exclusions
+            # ここまでは Google ニュース経由の仮の URL だったものが、実際の記事 URL に
+            # 変わった。URL での照合がここで初めて効くので、自動収集分をもう一度確認する
+            #   1. 手動登録と同じ記事が残っていないか
+            #   2. 過去の号に載せた記事（URL が同じ）が残っていないか
+            # 手動登録分は「必ず載せる」約束なので、この確認の対象にしない
+            auto_only = [a for a in domestic_articles if a not in manual_domestic]
+            auto_only = drop_articles_matching_manual(auto_only, manual_exclusions)
+            if auto_only and domestic_past:
+                auto_only, _ = filter_already_published(
+                    auto_only,
+                    domestic_past,
+                    language="ja",
+                    distinguish_numbers=True,
                 )
+            domestic_articles = manual_domestic + auto_only
 
             if domestic_articles:
                 logger.info("国内ニュース一括要約中...")
@@ -577,9 +617,16 @@ def run_pipeline(
             )
 
     if save_json:
-        # 話題ニュースも保存しておくと、翌週以降の「過去掲載済み」判定に使われ
-        # 同じ話題が繰り返し選ばれるのを防げる
-        _save_articles_json(overseas_articles + general_articles)
+        # 載せた記事を保存しておくと、翌週以降の「過去掲載済み」判定に使われ
+        # 同じ記事・同じ話題が繰り返し載るのを防げる。
+        # 国内ニュースも保存する（以前は保存しておらず、同じ記事が翌週も載っていた）
+        _save_articles_json(
+            {
+                "海外": overseas_articles,
+                "話題": general_articles,
+                "国内": domestic_articles,
+            }
+        )
 
     # ────────────────────────────────────────
     # Step 6: メール送信

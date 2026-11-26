@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import json
 import logging
+import re
+import unicodedata
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -54,6 +56,17 @@ def _similarity(a: str, b: str) -> float:
     if not a or not b:
         return 0.0
     return SequenceMatcher(None, a.lower(), b.lower()).ratio()
+
+
+def _numbers_in(title: str) -> list[str]:
+    """
+    見出しに含まれる数字を、出てくる順に取り出す。
+
+    全角数字（２０２６）や丸数字（⑳）も、普通の数字（2026・20）にそろえてから取り出す。
+    「1,840」のような桁区切りは 1 つの数字として扱う。
+    """
+    normalized = unicodedata.normalize("NFKC", title)
+    return re.findall(r"\d+(?:[.,]\d+)*", normalized)
 
 
 def _normalize_title(title: str) -> str:
@@ -124,11 +137,17 @@ def load_published_history(
             title_ja = entry.get("title_ja", "").strip()
             if not url and not title:
                 continue
+            norm_title = _normalize_title(title)
+            norm_title_ja = _normalize_title(title_ja) if title_ja else ""
+            # 国内記事は title と title_ja が同じ。同じ文字列と 2 回比べるのは
+            # 時間の無駄なので、同じなら title_ja は空にしておく
+            if norm_title_ja == norm_title:
+                norm_title_ja = ""
             past_entries.append(
                 _PastEntry(
                     url=_normalize_url(url),
-                    title=_normalize_title(title),
-                    title_ja=_normalize_title(title_ja) if title_ja else "",
+                    title=norm_title,
+                    title_ja=norm_title_ja,
                     week=week_str,
                 )
             )
@@ -153,6 +172,7 @@ def filter_already_published(
     past_entries: list[_PastEntry],
     title_threshold: float = 0.82,
     language: str = "ja",
+    distinguish_numbers: bool = False,
 ) -> tuple[list[Article], list[Article]]:
     """
     過去掲載済み記事と重複する記事を除外する。
@@ -174,6 +194,11 @@ def filter_already_published(
         past_entries: load_published_history() で取得した過去記事リスト
         title_threshold: タイトル類似度の除外閾値（デフォルト 0.82）
         language: "ja"（国内）または "en"（海外）。英語は 0.05 低い閾値を使用。
+        distinguish_numbers: True にすると、見出しが似ていても含まれる数字が違えば
+            別の記事として残す。決まった型の見出しで数字だけが違う記事
+            （「目標株価1,840円」と「目標株価1,440円」、連載の「⑳」と「㉑」、
+            四半期ごとの決算記事など）を、同じ記事と間違えて外さないため。
+            国内ニュースで使う（長い期間さかのぼるぶん、型の似た見出しに当たりやすい）。
 
     Returns:
         (kept, excluded): 残す記事リストと除外した記事リストのタプル
@@ -210,7 +235,7 @@ def filter_already_published(
 
         # ── 2. タイトル類似度チェック ─────────────
         matched_week = _check_title_similarity(
-            norm_title, past_titles, effective_threshold
+            norm_title, past_titles, effective_threshold, distinguish_numbers
         )
         if matched_week is not None:
             logger.info(
@@ -236,16 +261,29 @@ def _check_title_similarity(
     new_title: str,
     past_titles: list[tuple[str, str, str]],
     threshold: float,
+    distinguish_numbers: bool = False,
 ) -> str | None:
     """
     新記事タイトルが過去記事タイトルと閾値以上の類似度を持つか確認する。
 
+    distinguish_numbers が True のときは、似ていても数字が違えば一致とみなさない。
+
     Returns:
         一致した過去記事の掲載週文字列。一致なければ None。
     """
+    new_numbers = _numbers_in(new_title) if distinguish_numbers else []
+
+    def same_numbers(past: str) -> bool:
+        """数字の違いを見ない設定なら常に True。見る設定なら数字が同じときだけ True。"""
+        return not distinguish_numbers or _numbers_in(past) == new_numbers
+
     for past_title, past_title_ja, week in past_titles:
         # 元タイトル同士の比較
-        if past_title and _similarity(new_title, past_title) >= threshold:
+        if (
+            past_title
+            and _similarity(new_title, past_title) >= threshold
+            and same_numbers(past_title)
+        ):
             logger.debug(
                 "タイトル類似（%.2f >= %.2f）: 「%s」 ≈ 「%s」（%s週）",
                 _similarity(new_title, past_title),
@@ -257,7 +295,11 @@ def _check_title_similarity(
             return week
 
         # 新記事の元タイトル vs 過去の日本語タイトル
-        if past_title_ja and _similarity(new_title, past_title_ja) >= threshold:
+        if (
+            past_title_ja
+            and _similarity(new_title, past_title_ja) >= threshold
+            and same_numbers(past_title_ja)
+        ):
             logger.debug(
                 "タイトル類似（title_ja, %.2f >= %.2f）: 「%s」 ≈ 「%s」（%s週）",
                 _similarity(new_title, past_title_ja),
