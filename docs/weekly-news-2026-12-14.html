@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>塗装業界ウィークリーニュース — 2026年12月14日</title>
+    <style>
+        /* ── リセット & ベース ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --color-bg: #f8f9fa;
+            --color-surface: #ffffff;
+            --color-text: #1a1a2e;
+            --color-text-secondary: #6b7280;
+            --color-accent: #2563eb;
+            --color-accent-light: #eff6ff;
+            --color-border: #e5e7eb;
+            --color-equipment: #059669;
+            --color-technology: #7c3aed;
+            --color-automotive: #dc2626;
+            --color-regulation: #d97706;
+            --color-market: #2563eb;
+            --color-company: #0891b2;
+            --color-other: #6b7280;
+            --radius: 8px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+            --transition: 0.2s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans",
+                         "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+                         "Yu Gothic", sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── ヘッダー ── */
+        .header {
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: 24px 0;
+        }
+
+        .header-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-text);
+            letter-spacing: -0.02em;
+        }
+
+        .header-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+        }
+
+        .header-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ── 統計バー ── */
+        .stats-bar {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .stats-inner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .stat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-secondary);
+        }
+
+        .stat-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-equipment { background: var(--color-equipment); }
+        .dot-technology { background: var(--color-technology); }
+        .dot-automotive { background: var(--color-automotive); }
+        .dot-regulation { background: var(--color-regulation); }
+        .dot-market { background: var(--color-market); }
+        .dot-company { background: var(--color-company); }
+        .dot-other { background: var(--color-other); }
+
+        /* ── 記事リスト ── */
+        .articles {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        .article-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            margin-bottom: 12px;
+            transition: box-shadow var(--transition), border-color var(--transition);
+        }
+
+        .article-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: #d1d5db;
+        }
+
+        .article-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            flex-shrink: 0;
+            padding: 2px 10px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            margin-top: 4px;
+        }
+
+        .tag-equipment  { background: #ecfdf5; color: var(--color-equipment); }
+        .tag-technology { background: #f5f3ff; color: var(--color-technology); }
+        .tag-automotive { background: #fef2f2; color: var(--color-automotive); }
+        .tag-regulation { background: #fffbeb; color: var(--color-regulation); }
+        .tag-market     { background: var(--color-accent-light); color: var(--color-market); }
+        .tag-company    { background: #ecfeff; color: var(--color-company); }
+        .tag-other      { background: #f3f4f6; color: var(--color-other); }
+
+        .article-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--color-text);
+        }
+
+        .article-summary {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            line-height: 1.75;
+            margin-bottom: 12px;
+        }
+
+        .article-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+        }
+
+        .article-source {
+            font-weight: 500;
+        }
+
+        .article-link {
+            color: var(--color-accent);
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity var(--transition);
+        }
+
+        .article-link:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        /* ── フッター ── */
+        .footer {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            border-top: 1px solid var(--color-border);
+        }
+
+        /* ── 空状態 ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+
+        /* ── レスポンシブ ── */
+        @media (max-width: 640px) {
+            .header h1 { font-size: 1.25rem; }
+            .article-card { padding: 16px; }
+            .article-card-header { flex-direction: column; gap: 6px; }
+            .category-tag { margin-top: 0; }
+            .article-footer { flex-direction: column; align-items: flex-start; }
+        }
+
+        /* ── 印刷 ── */
+        @media print {
+            body { background: white; }
+            .article-card { break-inside: avoid; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<header class="header">
+    <div class="header-inner">
+        <div style="margin-bottom:12px;">
+            <a href="https://momomo0505.github.io/paint-news-app/"
+               style="display:inline-flex;align-items:center;gap:6px;
+                      font-size:0.85rem;font-weight:600;color:#2563eb;
+                      background:#eff6ff;border:1px solid #bfdbfe;
+                      border-radius:6px;padding:6px 14px;
+                      text-decoration:none;transition:background 0.2s;"
+               onmouseover="this.style.background='#dbeafe'"
+               onmouseout="this.style.background='#eff6ff'">
+                ← 過去のレポート一覧
+            </a>
+        </div>
+        <h1>🎨 塗装業界ニュースレポート</h1>
+        <div class="header-meta">
+            <span>📅 2026年12月14日</span>
+            
+            <span>🏭 競合: 21件</span>
+            <span>🇯🇵 国内: 25件</span>
+            <span>🌍 海外: 15件</span>
+            <span>💡 話題: 10件</span>
+            <span>📆 対象: 2026/11/30 〜 2026/12/14</span>
+        </div>
+    </div>
+</header>
+
+<!-- ══════════════════════════════════════ -->
+<!-- 週次総括コメント                       -->
+<!-- ══════════════════════════════════════ -->
+
+<div style="max-width:800px;margin:20px auto 0;padding:0 20px;">
+    <div style="background:#f0f9ff;border:1px solid #bae6fd;border-left:4px solid #0284c7;border-radius:8px;padding:20px 24px;">
+        <h2 style="font-size:1rem;font-weight:700;color:#0c4a6e;margin:0 0 12px;">
+            🧠 今週のポイント
+        </h2>
+        <ul style="margin:0;padding:0;list-style:none;">
+            
+            <li style="font-size:0.9rem;color:#1e3a5f;line-height:1.7;padding:4px 0;border-bottom:1px solid #e0f2fe;">
+                ● **環境・機能性コーティング市場の拡大予測が相次ぐ**：防食・UV硬化・潤滑性・多層光学など複数セグメントで2035年に向けた高成長予測が国内外から同時発信されており、業界全体の中長期投資マインドが高まっている。
+            </li>
+            
+            <li style="font-size:0.9rem;color:#1e3a5f;line-height:1.7;padding:4px 0;border-bottom:1px solid #e0f2fe;">
+                ● **石綿規制の実務対応ニーズが急増**：サンワ・リノテックが「みなし判定」と電子報告義務を連続発信。建設・改修工事における石綿事前調査の法令厳格化が現場の喫緊課題となっており、施工管理レベルでの対応強化が急務となっている。
+            </li>
+            
+            <li style="font-size:0.9rem;color:#1e3a5f;line-height:1.7;padding:4px 0;border-bottom:1px solid #e0f2fe;">
+                ● **競合各社のDX・サステナビリティ対応が加速**：吉田工業のDX戦略策定、トリニティ工業のサステナビリティレポート発行など、中堅塗装・表面処理企業がESG・デジタル対応を対外発信するフェーズに入っており、業界標準が引き上げられつつある。
+            </li>
+            
+            <li style="font-size:0.9rem;color:#1e3a5f;line-height:1.7;padding:4px 0;border-bottom:1px solid #e0f2fe;">
+                ● **自動車・航空・防衛向け需要が塗装関連市場を下支え**：エアバスの生産正常化示唆、防衛M&amp;A過去最高更新、川崎重工の防衛売上1兆円維持方針が重なり、航空・防衛向け特殊コーティング・表面処理需要の底堅さが確認できる週となった。
+            </li>
+            
+            <li style="font-size:0.9rem;color:#1e3a5f;line-height:1.7;padding:4px 0;border-bottom:1px solid #e0f2fe;">
+                ● **原材料・設備サプライチェーンの再編が進行**：UBEの米国ポリウレタン原料設備新設（2028年稼働）は、塗料原料の地産地消・供給リスク分散の動きを象徴しており、国内塗料メーカーの調達戦略にも中期的な影響を与え得る。
+            </li>
+            
+        </ul>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════ -->
+<!-- Section 0: 弊社関連記事（取材・掲載）  -->
+<!-- ══════════════════════════════════════ -->
+
+
+<!-- ══════════════════════════════════════ -->
+<!-- Section 1: 競合他社・関連メーカー動向 -->
+<!-- ══════════════════════════════════════ -->
+<main class="articles">
+
+
+<div style="max-width:800px;margin:0 auto;padding:24px 20px 0;">
+    <h2 style="font-size:1.1rem;font-weight:700;color:#1a1a2e;border-left:4px solid #dc2626;padding-left:12px;margin-bottom:16px;">
+        1. 競合他社・関連メーカー動向
+    </h2>
+</div>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">蒲田工業</span>
+        <h2 class="article-title">年末年始休業のお知らせ　[2026年12月30日～</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月30日</span>
+        <a href="https://www.kamata.co.jp/html/news/2026/11/20261230-202714.html" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">サンワ・リノテック</span>
+        <h2 class="article-title">アスベスト分析を省く「みなし判定」とは？メリット・デメリットと法令上の注意点</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月14日</span>
+        <a href="https://sanwa-renotech.com/information/4756/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">吉田工業</span>
+        <h2 class="article-title">「DX戦略・推進計画」を作成いたしました</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月11日</span>
+        <a href="https://www.k-yoshida.co.jp/info/%e3%80%8cdx%e6%88%a6%e7%95%a5%e3%83%bb%e6%8e%a8%e9%80%b2%e8%a8%88%e7%94%bb%e3%80%8d%e3%82%92%e4%bd%9c%e6%88%90%e3%81%84%e3%81%9f%e3%81%97%e3%81%be%e3%81%97%e3%81%9f.html" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">大気社</span>
+        <h2 class="article-title">ENEX2027 出展のお知らせ（NEDOブース内）</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月11日</span>
+        <a href="https://www.taikisha.co.jp/news/20261211_991.html" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">サンワ・リノテック</span>
+        <h2 class="article-title">【現場監督必見】石綿事前調査の「電子報告」が義務となる工事条件は？対象規模・金額と報告手順</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月11日</span>
+        <a href="https://sanwa-renotech.com/information/4754/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">エコム</span>
+        <h2 class="article-title">12月４日に浜松大平台高校2年生の皆さんが会社見学に来てくれました！</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月10日</span>
+        <a href="https://ecom-jp.co.jp/topics/archives/4173" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">トリニティ工業</span>
+        <h2 class="article-title">サステナビリティレポート2026年度版を発行しました</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月10日</span>
+        <a href="https://www.trinityind.co.jp/wp/wp-content/uploads/2026/12/sustainability_report2026.pdf" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">エコム</span>
+        <h2 class="article-title">12月18日『革新的GXソリューションマッチング-Kanto GX-Connect- in群馬』に弊社役員が登壇します</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月09日</span>
+        <a href="https://ecom-jp.co.jp/topics/archives/4166" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">常盤電機</span>
+        <h2 class="article-title">岐阜WORKフェス (高校生編) 出展のお知らせ</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月09日</span>
+        <a href="https://www.tokiden.co.jp/%e5%b2%90%e9%98%9cwork%e3%83%95%e3%82%a7%e3%82%b9-%e9%ab%98%e6%a0%a1%e7%94%9f%e7%b7%a8-%e5%87%ba%e5%b1%95%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">旭サナック</span>
+        <h2 class="article-title">塗装機械 導入事例に工場ルポNo.459『金属製品の静電塗装』を追加しました</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月09日</span>
+        <a href="https://www.sunac.co.jp/coating/repo/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">エコム</span>
+        <h2 class="article-title">浜松西高等学校中等部2年生の皆さんが職場体験に来てくれました！</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月08日</span>
+        <a href="https://ecom-jp.co.jp/topics/archives/4168" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">大気社</span>
+        <h2 class="article-title">CDP気候変動分野において最高評価の「Aリスト」に初選定、水セキュリティ分野で「A-」を初取得</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月08日</span>
+        <a href="https://www.taikisha.co.jp/news/20261208_988.html" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">サンワ・リノテック</span>
+        <h2 class="article-title">【2026年1月施行】工作物のアスベスト事前調査とは？義務化と対象設備を解説</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月08日</span>
+        <a href="https://sanwa-renotech.com/information/4752/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">NCC</span>
+        <h2 class="article-title">ホコリやゴミ、傷を見えるする新型クリーンチェックライト「HELIOS（ヘリオス）」新発売</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月07日</span>
+        <a href="https://ncc-nice.com/information/4618/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">バンザイ</span>
+        <h2 class="article-title">年末年始休業のお知らせ</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月07日</span>
+        <a href="https://www.banzai.co.jp//news/news_detail218" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">大気社</span>
+        <h2 class="article-title">【12月7日（月）～12月8日（火）】お問い合わせフォーム休止のお知らせ</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月07日</span>
+        <a href="https://www.taikisha.co.jp/news/20261207_989.html" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">サンワ・リノテック</span>
+        <h2 class="article-title">【現場監督必見】アスベストのレベル1〜3とは？飛散性と対策を解説</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月04日</span>
+        <a href="https://sanwa-renotech.com/information/4745/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">パーカーエンジニアリング</span>
+        <h2 class="article-title">年末年始休業のお知らせ</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月01日</span>
+        <a href="https://www.parker-eng.co.jp/news/post-9770/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">大気社</span>
+        <h2 class="article-title">自己株式の取得状況に関するお知らせ[101.2 KB]</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月01日</span>
+        <a href="https://www.taikisha.co.jp/common/mtimg/20261201_01.pdf" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">大塚刷毛製造（マルテー）</span>
+        <h2 class="article-title">目地刷毛 薄口のご紹介！</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月01日</span>
+        <a href="https://www.maru-t.co.jp/news/article.php?d=340" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#fee2e2;color:#991b1b;">IEC</span>
+        <h2 class="article-title">RiSTORANTE EST リニューアルオープン！！</h2>
+    </div>
+    <div class="article-footer">
+        <span class="article-source">2026年12月01日</span>
+        <a href="https://iec-jpn.co.jp/ristorante-est-%e3%83%aa%e3%83%8b%e3%83%a5%e3%83%bc%e3%82%a2%e3%83%ab%e3%82%aa%e3%83%bc%e3%83%97%e3%83%b3%ef%bc%81%ef%bc%81/" target="_blank" rel="noopener noreferrer" class="article-link">
+            詳細を読む →
+        </a>
+    </div>
+</article>
+
+
+
+<!-- ══════════════════════════════════════ -->
+<!-- Section 2: 国内塗装業界ニュース       -->
+<!-- ══════════════════════════════════════ -->
+
+<div style="max-width:800px;margin:0 auto;padding:24px 20px 0;">
+    <h2 style="font-size:1.1rem;font-weight:700;color:#1a1a2e;border-left:4px solid #16a34a;padding-left:12px;margin-bottom:16px;">
+        2. 国内塗装業界ニュース
+    </h2>
+</div>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">【2026年版】リチウム電池ポールピースコーティング機市場規模マップ＋業界分析フレームワーク：主要プレイヤー別売上規模・シェア動向を徹底調査 - Newscast.jp</h2>
+    </div>
+    
+    <p class="article-summary">2026年版のリチウム電池ポールピースコーティング機市場に関する調査レポートが公開され、主要プレイヤーの売上規模やシェア動向が分析されている。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">Newscast.jp — 2026年12月14日</span>
+        <a href="https://newscast.jp/smart/news/9523631" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">日塗工、塗料産業フォーラムを開催 化学物質規制」「物流効率化」「革新的な機能性材…</h2>
+    </div>
+    
+    <p class="article-summary">日本塗料工業会が塗料産業フォーラムを開催し、化学物質規制・物流効率化・革新的機能性材料などをテーマに業界の最新動向を共有した。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">日本塗装時報 — 2026年12月14日</span>
+        <a href="https://tosojiho.jp/?p=12836" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">防食コーティング市場2035年予測：インフラ改修とパイプライン需要が成長を牽引 - ニュースと統計 - IndexBox</h2>
+    </div>
+    
+    <p class="article-summary">防食コーティング市場は2035年に向けてインフラ改修やパイプライン需要を背景に成長が見込まれており、腐食対策への投資拡大が市場を牽引すると予測されている。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月12日</span>
+        <a href="https://www.indexbox.io/ja/blog/corrosion-protective-coatings-market-forecast-to-2035-driven-by-infrastructure-rehabilitation-and-pipeline-integrity-needs/" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">UV硬化型コーティング市場2035年展望：包装の持続可能性と高速硬化が成長を牽引 - ニュースと統計 - IndexBox</h2>
+    </div>
+    
+    <p class="article-summary">UV硬化型コーティング市場は2035年にかけて、包装分野における持続可能性ニーズと高速硬化の生産性向上を背景に拡大が予測されている。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月12日</span>
+        <a href="https://www.indexbox.io/ja/blog/uv-coatings-market-forecast-to-2035-growth-driven-by-packaging-sustainability-and-rapid-industrial-curing/" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">スプレーガンおよびノズルアセンブリ市場の2035年予測：工業塗装の更新需要と食品・医薬品処理が年平均4〜6%成長を牽引 - IndexBox</h2>
+    </div>
+    
+    <p class="article-summary">スプレーガン・ノズルアセンブリ市場は2035年に向けて年平均4〜6%の成長が見込まれ、工業塗装の設備更新需要や食品・医薬品分野での活用拡大が成長を牽引する。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月11日</span>
+        <a href="https://www.indexbox.io/ja/blog/spray-gun-and-nozzle-assemblies-market-forecast-to-2035-replacement-demand-in-industrial-coating-and-food-pharma-processing-to-drive-4-6-cagr/" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">スプレーガン用エアキャップ市場の最新予測：2026年に537百万米ドル規模、成長率5.3%の見通し｜QYResearch - note</h2>
+    </div>
+    
+    <p class="article-summary">スプレーガン用エアキャップ市場は2026年に537百万米ドル規模へ達し、成長率5.3%が見込まれるとQYResearchが最新予測を発表した。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">note — 2026年12月11日</span>
+        <a href="https://note.com/qy_research/n/n1e80c3631cdc" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">川崎重工社長、政府予算減額でも防衛売り上げ1兆円目標維持の可能性 - Bloomberg.com</h2>
+    </div>
+    
+    <p class="article-summary">川崎重工の社長は、政府の防衛予算が減額された場合でも防衛部門の売上高1兆円目標を維持できる可能性があると示した。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">Bloomberg.com — 2026年12月11日</span>
+        <a href="https://www.bloomberg.com/jp/news/articles/2026-12-11/TPG1B4KK3NYF00?srnd=jp-homepage" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">UBE、米国にポリウレタン原料の製造設備を新設 28年度稼働 - 日本経済新聞</h2>
+    </div>
+    
+    <p class="article-summary">UBEは米国にポリウレタン原料の製造設備を新設し、2028年度の稼働を目指すと発表した。塗料や接着剤などに使用されるポリウレタン原料の北米供給体制が強化される見込みである。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">日本経済新聞 — 2026年12月11日</span>
+        <a href="https://www.nikkei.com/article/DGXZQOUC1085T0Q6A211C2000000/" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">YUNG CHI PAINT ＆ VARNISH MFG.CO.,LTD FY2026 決算説明会 - BigGo ファイナンス</h2>
+    </div>
+    
+    <p class="article-summary">台湾の塗料・ニス製造大手YUNG CHI PAINT &amp; VARNISH MFG.がFY2026の決算説明会を実施した。業績詳細は今後の開示に注目が集まる。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">BigGo ファイナンス — 2026年12月11日</span>
+        <a href="https://finance.biggo.jp/quote/1726.TW/earnings-call/TW_1726.TW_2026-12-11" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">日本固体電解質市場、2035年に406万米ドルへ拡大予測 全固体電池の量産化を支える次世代材料産業の成長戦略 - Newscast.jp</h2>
+    </div>
+    
+    <p class="article-summary">日本の固体電解質市場は全固体電池の量産化需要を背景に、2035年までに406万米ドル規模へ拡大すると予測されている。次世代電池材料として塗料・コーティング関連素材産業にも波及効果が期待される。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">Newscast.jp — 2026年12月11日</span>
+        <a href="https://newscast.jp/smart/news/5585159" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">コンテナ用塗料・コーティングの世界市場（2026年～2032年）、市場規模（水性、油性）・分析レポートを発表 - Newscast.jp</h2>
+    </div>
+    
+    <p class="article-summary">コンテナ用塗料・コーティングの世界市場について、2026年から2032年を対象とした水性・油性別の規模分析レポートが発表された。物流インフラの拡大を背景に、防食・保護塗料分野の市場成長が見込まれる。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">Newscast.jp — 2026年12月11日</span>
+        <a href="https://newscast.jp/smart/news/4778604" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">広島など中国地方の造船所、建造増へ相次ぎ投資 現場の人材確保は課題 - 47NEWS</h2>
+    </div>
+    
+    <p class="article-summary">広島をはじめとする中国地方の造船所が建造能力増強に向けて相次ぎ設備投資を進めている。一方で現場作業員の人材確保が重要課題となっており、船舶用塗装工程を担う人材需要も高まる見通し。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">47NEWS — 2026年12月11日</span>
+        <a href="https://www.47news.jp/15362995.html" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">航空機構造部品の市場規模、2034年に1056億米ドル到達予測 - ZDNET Japan</h2>
+    </div>
+    
+    <p class="article-summary">航空機構造部品の世界市場規模は2034年に1056億米ドルへ到達すると予測されており、航空宇宙分野における高機能コーティング・塗料の需要拡大も期待される。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ZDNET Japan — 2026年12月11日</span>
+        <a href="https://japan.zdnet.com/release/31231650/" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">工作機械２兆円突破、前倒しで暦年目標達成の要因 - ニュースイッチ by 日刊工業新聞社</h2>
+    </div>
+    
+    <p class="article-summary">日本の工作機械受注額が2兆円を突破し、暦年目標を前倒しで達成した。製造設備の増強が進むことで、工業用塗装設備や防錆・保護コーティング関連需要にも好影響が見込まれる。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニュースイッチ by 日刊工業新聞社 — 2026年12月11日</span>
+        <a href="https://newswitch.jp/p/51053" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">風力タービンブレード市場は2032年に212億9,000万米ドルへ拡大予測 - アットプレス</h2>
+    </div>
+    
+    <p class="article-summary">風力タービンブレードの世界市場は2032年に212億9,000万米ドルへ拡大すると予測されており、ブレード保護に不可欠な耐候性・防食塗料の需要増加が期待される。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">アットプレス — 2026年12月11日</span>
+        <a href="https://www.atpress.ne.jp/news/8904999" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">日本ペイント、建築用塗料で環境ラベル取得 - 化学工業日報 電子版</h2>
+    </div>
+    
+    <p class="article-summary">日本ペイントが建築用塗料において環境ラベルを取得し、環境配慮型製品としての認証を獲得した。建築塗装分野における低VOC・環境対応塗料の普及加速を示す動きとして注目される。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">化学工業日報 電子版 — 2026年12月11日</span>
+        <a href="https://chemicaldaily.com/archives/890821" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">タンブリングメディア市場2035年予測：自動車・航空宇宙の表面仕上げ需要が成長を牽引 - ニュースと統計 - IndexBox</h2>
+    </div>
+    
+    <p class="article-summary">タンブリングメディア（バレル研磨材）市場は2035年にかけて自動車・航空宇宙分野の表面仕上げ需要を主な成長ドライバーとして拡大が予測されている。表面処理工程の前処理として塗装品質向上にも直結する市場動向といえる。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月11日</span>
+        <a href="https://www.indexbox.io/ja/blog/tumbling-media-market-forecast-to-2035-growth-accelerates-on-automotive-and-aerospace-surface-finishing-demand/" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">日本車両「新幹線4500両」という金看板――海外売上わずか「1.4%」の現実 - Merkmal</h2>
+    </div>
+    
+    <p class="article-summary">日本車両は新幹線車両4500両超の製造実績を誇るが、海外売上比率はわずか1.4%にとどまっているとの実態が報じられた。鉄道車両向け塗装・コーティング市場において国内依存度の高さが課題として浮き彫りになっている。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">Merkmal — 2026年12月10日</span>
+        <a href="https://merkmal-biz.jp/post/127944" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">防汚塗料市場2035年予測：燃費改善型の船体技術が成長を後押し - IndexBox</h2>
+    </div>
+    
+    <p class="article-summary">防汚塗料市場は2035年に向けて成長が見込まれており、燃費改善に貢献する船体防汚技術の進化が市場拡大の主要因となっている。環境規制の強化や海運業界の省エネニーズを背景に、高性能防汚塗料への需要が高まっている。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月10日</span>
+        <a href="https://www.indexbox.io/ja/blog/antifouling-coatings-market-to-2035-fuel-saving-hull-technologies-drive-forward-growth/" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">IHIとスペースデータ、衛星で工事中の重文・若戸大橋を継続監視 - 日本経済新聞</h2>
+    </div>
+    
+    <p class="article-summary">IHIとスペースデータは、重要文化財に指定されている若戸大橋の工事中における状態監視に衛星技術を活用する取り組みを開始した。インフラ構造物の維持管理・塗装工事において、衛星による遠隔モニタリング技術の実用化が進んでいる。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">日本経済新聞 — 2026年12月10日</span>
+        <a href="https://www.nikkei.com/article/DGXZQOMG00004_Q6A211C2000000/" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">FPTはVNSTEELと提携し、鉄鋼業界における技術、人材、AIアプリケーションの開発に取り組む。 - Vietnam.vn</h2>
+    </div>
+    
+    <p class="article-summary">ベトナムのIT大手FPTは鉄鋼メーカーVNSTEELと提携し、鉄鋼業界向けにAIや先端技術の開発・人材育成を推進する。製造・鉄鋼分野へのDX導入が加速しており、塗装・防錆工程の効率化にもAI活用が波及する可能性がある。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">Vietnam.vn — 2026年12月10日</span>
+        <a href="https://www.vietnam.vn/ja/fpt-dong-hanh-cung-vnsteel-phat-trien-cong-nghe-nguon-nhan-luc-va-ung-dung-ai-trong-nganh-thep" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">ガラス繊維複合フェルト市場が2032年に76億ドル突破へ、風力発電・航空宇宙向け需要が拡大 - ニコニコニュース</h2>
+    </div>
+    
+    <p class="article-summary">ガラス繊維複合フェルト市場は2032年に76億ドルを超える規模に成長すると予測されており、風力発電設備や航空宇宙分野での需要拡大が牽引している。軽量・高強度素材の需要増加は、関連する表面保護・塗装技術の発展にも影響を与えると見られる。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニコニコニュース — 2026年12月10日</span>
+        <a href="https://news.nicovideo.jp/watch/nw20110044?news_ref=20_20" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">塗装に約3か月と案内された大型トラック、カラーPPFを選択。9learLab(クリアラボ）が商用車向け施工を本格強化 - ニコニコニュース</h2>
+    </div>
+    
+    <p class="article-summary">通常塗装では約3か月を要する大型トラックに対し、9learLab（クリアラボ）がカラーPPF（ペイントプロテクションフィルム）による施工を提案・実施し、商用車向け事業を本格強化している。短納期かつ耐久性の高いPPFは、従来塗装の代替手段として商用車市場での普及が期待される。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニコニコニュース — 2026年12月10日</span>
+        <a href="https://news.nicovideo.jp/watch/nw20109918?news_ref=top_newComments" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">「化学物質管理」「BCP」テーマに 大塗装ら合同安全大会開催</h2>
+    </div>
+    
+    <p class="article-summary">大塗装らが合同安全大会を開催し、化学物質管理とBCP（事業継続計画）をテーマに安全意識の向上を図った。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">日本塗装時報 — 2026年12月04日</span>
+        <a href="https://tosojiho.jp/?p=12801" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag" style="background:#dcfce7;color:#166534;">国内</span>
+        <h2 class="article-title">5.塗料、塗装における溶剤の役割 ③高固形分塗料とは</h2>
+    </div>
+    
+    <p class="article-summary">塗料・塗装における溶剤の役割を解説するシリーズの一環として、高固形分塗料の特徴と溶剤低減による環境負荷軽減の意義が紹介されている。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">COATAZ — 2026年12月02日</span>
+        <a href="https://coataz.com/article/cmx8i4ghyk04407zwnruw7aau" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+
+
+<!-- ══════════════════════════════════════ -->
+<!-- Section 3: 海外塗装業界ニュース       -->
+<!-- ══════════════════════════════════════ -->
+
+<div style="max-width:800px;margin:0 auto;padding:24px 20px 0;">
+    <h2 style="font-size:1.1rem;font-weight:700;color:#1a1a2e;border-left:4px solid #7c3aed;padding-left:12px;margin-bottom:16px;">
+        3. 海外塗装業界ニュース
+    </h2>
+</div>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-aerospace">
+            航空機・宇宙
+        </span>
+        <h2 class="article-title">エアバスCEO：プラット・アンド・ホイットニーの供給問題はもはや納入目標の制約要因ではない</h2>
+    </div>
+    <p class="article-summary">エアバスのCEOは、プラット・アンド・ホイットニー（P&amp;W）からのエンジン供給不足が同社の航空機納入目標を制約する状況ではなくなったと表明した。これまでP&amp;Wのエンジン供給遅延はエアバスの生産・納入スケジュールに大きな影響を与えていた。サプライチェーンの改善により、エアバスは計画通りの生産・納入ペースへの回帰に自信を示している。</p>
+    <div class="article-footer">
+        <span class="article-source">AeroTime — 2026年12月14日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.aerotime.aero/articles/airbus-ceo-pratt-whitney-supply-no-longer-restricts-delivery-targets"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-aerospace">
+            航空機・宇宙
+        </span>
+        <h2 class="article-title">防衛産業のM&amp;A取引額、2026年初来で過去最高の744億ドルを記録</h2>
+    </div>
+    <p class="article-summary">2026年に入ってから防衛産業におけるM&amp;A（合併・買収）の取引総額が744億ドルという過去最高水準に達したと報告された。地政学的緊張の高まりや各国の防衛予算増大を背景に、防衛関連企業間の統合・再編が加速している模様。この動向は航空宇宙・防衛向けコーティングや特殊塗装の需要にも中長期的な影響を与える可能性がある。</p>
+    <div class="article-footer">
+        <span class="article-source">Report.az — 2026年12月13日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://report.az/en/other-countries/defense-industry-m-a-deal-volume-reaches-record-74-4b-since-start-of-2026"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-market">
+            市場動向
+        </span>
+        <h2 class="article-title">リン酸亜鉛プライマー塗料市場、2035年までの展望：インフラ更新と自動車補修塗装が成長を牽引</h2>
+    </div>
+    <p class="article-summary">リン酸亜鉛プライマー塗料市場は、2035年に向けてインフラ更新需要と自動車補修塗装（オートリフィニッシュ）分野の拡大を主な成長ドライバーとして発展が見込まれる。リン酸亜鉛系プライマーは優れた防食性能を持ち、橋梁・鉄鋼構造物などのインフラ向けや自動車補修用途で幅広く採用されている。老朽化したインフラの補修・更新需要の高まりと、自動車保有台数の増加に伴うリフィニッシュ市場の拡大が、今後10年間の需要を下支えするとみられる。</p>
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月13日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.indexbox.io/blog/zinc-phosphate-primer-coatings-market-forecast-to-2035-driven-by-infrastructure-renewal-and-automotive-refinish-demand/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-aerospace">
+            航空機・宇宙
+        </span>
+        <h2 class="article-title">日本、中国・北朝鮮の脅威に対応し過去最大4,100億ドルの防衛予算を計画</h2>
+    </div>
+    <p class="article-summary">日本は中国および北朝鮮からの安全保障上の脅威に対応するため、過去最大規模となる4,100億ドル（約60兆円）の防衛予算を計画している。この大規模な防衛費拡大は、航空機・艦船・ミサイルシステムなど各種防衛装備の調達増加につながる見通しであり、航空宇宙・防衛向けコーティング分野を含む関連産業への需要拡大が期待される。日本の防衛力強化方針は、防衛装備品に使用される高性能コーティングや特殊塗装の市場にも波及効果をもたらす可能性がある。</p>
+    <div class="article-footer">
+        <span class="article-source">Мілітарний — 2026年12月13日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://militarnyi.com/en/news/japan-plans-record-410-billion-defense-budget-amid-security-threats-from-china-and-north-korea/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-company">
+            企業ニュース
+        </span>
+        <h2 class="article-title">ステランティスが傘下に持つ全自動車ブランド一覧（現時点）</h2>
+    </div>
+    <p class="article-summary">ステランティスは、ジープ、フィアット、プジョー、ヴォクスホール、オペル、ダッジ、ラムなど多数の自動車ブランドを傘下に収める巨大自動車グループである。各ブランドはそれぞれ独自の特性と市場ポジションを持ち、グループ全体として幅広いセグメントをカバーしている。ただし「現時点」という表現が示すように、今後のブランドポートフォリオの変動も示唆されている。</p>
+    <div class="article-footer">
+        <span class="article-source">Jalopnik — 2026年12月13日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.jalopnik.com/2342825/every-car-brand-stellantis-owns-for-now/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-other">
+            その他
+        </span>
+        <h2 class="article-title">トランプ大統領、政府資金調達法案への署名を確認</h2>
+    </div>
+    <p class="article-summary">トランプ大統領は政府資金調達法案に署名したことを確認した。同法案は2027年3月19日まで政府の大部分の予算を現行水準で維持するもの。海軍の艦船建造、軍のサイバー、AIプログラムへの予算が増額された。塗装・コーティング業界への直接的な言及はなく、業界関連性は限定的。</p>
+    <div class="article-footer">
+        <span class="article-source">Legalinsurrection.com — 2026年12月13日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://legalinsurrection.com/2026/12/trump-confirms-he-signed-government-funding-bill/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-technology">
+            塗装技術
+        </span>
+        <h2 class="article-title">純スズはんだが引き起こす「ウィスカー」問題：衛星障害や原子力発電所トリップの原因に</h2>
+    </div>
+    <p class="article-summary">2006年に欧州でRoHS指令による電子機器への鉛使用規制が導入されて以降、無鉛はんだへの移行が進んだ一方で、純スズメッキから発生する「スズウィスカー」と呼ばれる針状結晶が深刻な問題となっている。このウィスカーは回路基板上で短絡（アーク放電）を引き起こし、過去には通信衛星「Galaxy IV」の機能喪失や原子力発電所の予期せぬトリップ事故の原因となった。メーカー各社はウィスカー成長を抑制するため、スズ-銀-銅合金の採用やニッケル下地メッキ、コンフォーマルコーティングの適用など、コーティング・めっき技術の再設計を迫られている。鉛フリー化による信頼性リスクは、航空宇宙・防衛・産業用途において今なお重要な技術課題となっている。</p>
+    <div class="article-footer">
+        <span class="article-source">Lockergnome.com — 2026年12月13日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://lockergnome.com/tin-whiskers-short-circuit-satellites-nuclear-plants-servers/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-aerospace">
+            航空機・宇宙
+        </span>
+        <h2 class="article-title">エアバスとボーイングは2026年の納入目標を達成できるか？</h2>
+    </div>
+    <p class="article-summary">エアバスとボーイングの2026年における航空機納入目標の達成可能性が問われている。両社はサプライチェーンの混乱や生産能力の制約など、複数の課題に直面しており、目標達成には不透明感が漂っている。航空機の需要は旺盛である一方、製造・納入体制の整備が追いついていない状況が続いている。塗装・内装仕上げ工程を含む最終組立ラインの遅延も、納入スケジュールに影響を与える要因の一つとなっている。</p>
+    <div class="article-footer">
+        <span class="article-source">Aerospace Global News — 2026年12月13日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://aerospaceglobalnews.com/news/airbus-boeing-2026-aircraft-delivery-targets/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-market">
+            市場動向
+        </span>
+        <h2 class="article-title">多層光学コーティング市場、2035年に向けてAR/VRおよびLiDAR需要を背景に年率7〜9%成長予測</h2>
+    </div>
+    <p class="article-summary">多層光学コーティング市場は2035年までに年平均成長率7〜9%で拡大する見通しで、AR/VRデバイスおよび自動運転向けLiDARセンサーの普及が主要な成長ドライバーとなっている。多層光学コーティングは反射防止・波長選択・偏光制御などの機能を持ち、高精度光学機器に不可欠な技術である。半導体・医療・航空宇宙・民生電子機器など幅広い分野での採用拡大が市場を押し上げており、特にアジア太平洋地域での需要増加が顕著とされる。精密蒸着技術や原子層堆積（ALD）などの製造技術の進化も、高性能コーティング製品の供給拡大を後押ししている。</p>
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月12日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.indexbox.io/blog/multilayer-optical-coatings-market-forecast-to-2035-demand-accelerates-on-7-9-cagr-as-ar-vr-and-lidar-adoption-grows/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-market">
+            市場動向
+        </span>
+        <h2 class="article-title">防食コーティング市場の2035年予測：インフラ整備とパイプライン需要が成長を牽引</h2>
+    </div>
+    <p class="article-summary">IndexBoxの調査によると、防食コーティング市場は2035年にかけてインフラの改修需要とパイプラインの健全性維持ニーズを主な成長ドライバーとして拡大する見通し。老朽化した社会インフラの補修・更新プロジェクトの増加が、防食塗料・コーティングへの需要を押し上げている。石油・ガスや水道などのパイプライン分野においても、腐食による損傷防止と長寿命化を目的としたコーティング需要が高まっており、市場全体の拡大を後押しする。規制強化や持続可能性への関心の高まりも、高性能・環境対応型防食コーティングの採用を促進する要因となっている。</p>
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月12日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.indexbox.io/blog/corrosion-protective-coatings-market-forecast-to-2035-driven-by-infrastructure-rehabilitation-and-pipeline-integrity-needs/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-market">
+            市場動向
+        </span>
+        <h2 class="article-title">UVコーティング市場の2035年予測：包装の持続可能性と高速硬化が成長を牽引</h2>
+    </div>
+    <p class="article-summary">UVコーティング市場は2035年に向けて堅調な成長が見込まれており、包装分野における持続可能性への需要と、産業用途での高速硬化技術の普及が主な成長ドライバーとなっている。UV硬化技術はVOC排出削減や省エネルギーの観点から環境規制への対応にも有利であり、各産業での採用が拡大しつつある。包装・印刷・工業塗装など幅広いセクターでの需要増加を背景に、市場規模の拡大が継続すると予測されている。</p>
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月12日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.indexbox.io/blog/uv-coatings-market-forecast-to-2035-growth-driven-by-packaging-sustainability-and-rapid-industrial-curing/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-other">
+            その他
+        </span>
+        <h2 class="article-title">トルコの外交政策と防衛産業がなぜ世界の注目を集めているのか</h2>
+    </div>
+    <p class="article-summary">本記事はトルコの外交政策および防衛産業の台頭が国際社会から注目を集めている背景と要因を分析している。トルコは独自の防衛技術開発を推進し、国際的なプレゼンスを高めている。ただし、本記事の内容は塗装・コーティング業界とは直接的な関連性が低い一般的な安全保障・外交分野のコラムとみられる。</p>
+    <div class="article-footer">
+        <span class="article-source">Daily Sabah — 2026年12月12日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.dailysabah.com/opinion/columns/why-are-turkiyes-foreign-policy-defense-industry-attracting-global-attention"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-regulation">
+            環境規制
+        </span>
+        <h2 class="article-title">世界鉄鋼生産の排出集約度が2025年に上昇――世界鉄鋼協会</h2>
+    </div>
+    <p class="article-summary">世界鉄鋼協会（Worldsteel）の報告によると、2025年における世界の鉄鋼生産に伴うCO₂排出集約度（粗鋼トン当たりの排出量）が前年比で上昇した。鉄鋼業界は塗装・防食コーティングの主要需要産業であり、脱炭素化の遅れは業界全体のサプライチェーンにも影響を及ぼす可能性がある。高炉・転炉（BF-BOF）プロセスへの依存が続くなか、グリーンスチールへの移行は依然として課題が多い状況だ。鉄鋼メーカー各社に対する環境規制の強化が今後さらに加速することが予想される。</p>
+    <div class="article-footer">
+        <span class="article-source">GMK Center — 2026年12月11日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://gmk.center/en/news/emissions-intensity-of-global-steel-production-rose-in-2025-worldsteel/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-market">
+            市場動向
+        </span>
+        <h2 class="article-title">潤滑性コーティング市場の2035年展望：医療・自動車分野の需要が成長を牽引</h2>
+    </div>
+    <p class="article-summary">潤滑性コーティング市場は、医療機器の小型化と自動車の効率向上需要を背景に、2035年に向けて堅調な成長が見込まれている。医療分野ではカテーテルや内視鏡など低摩擦が求められるデバイスへの採用が拡大しており、自動車分野では燃費改善・摩耗低減を目的とした部品コーティングの需要が高まっている。両分野における技術革新と製品の高機能化が市場拡大の主要ドライバーとなっている。</p>
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月10日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.indexbox.io/blog/lubricious-coatings-market-forecast-to-2035-driven-by-medical-device-miniaturization-and-automotive-efficiency-gains/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card">
+    <div class="article-card-header">
+        <span class="category-tag tag-market">
+            市場動向
+        </span>
+        <h2 class="article-title">窒化ケイ素ウェーハコーティング市場、2035年に向けて高一桁台の年平均成長率を予測——先端ノード需要が牽引</h2>
+    </div>
+    <p class="article-summary">窒化ケイ素ウェーハコーティング市場は、先端ロジック半導体および3D NAND多層膜への需要拡大を背景に、2035年まで高一桁台の年平均成長率（CAGR）で成長すると予測されている。先端ノードの微細化が進む中、絶縁膜・保護膜としての窒化ケイ素コーティングの重要性が一層高まっている。3D NANDの多層積層化に伴い、高精度かつ均一な膜形成技術への需要が加速しており、市場全体の拡大を後押ししている。半導体製造プロセスの高度化が継続する限り、同市場の成長トレンドは中長期的に持続する見通しである。</p>
+    <div class="article-footer">
+        <span class="article-source">IndexBox — 2026年12月10日</span>
+        <a href="https://translate.google.com/translate?sl=en&tl=ja&u=https://www.indexbox.io/blog/silicon-nitride-wafer-coatings-market-forecast-to-2035-demand-accelerates-on-advanced-logic-and-3d-nand-multi-layer-films/"
+           target="_blank" rel="noopener noreferrer" class="article-link">
+            翻訳して読む →
+        </a>
+    </div>
+</article>
+
+
+
+<!-- ══════════════════════════════════════ -->
+<!-- Section 4: 気になる話題（業界外トピック） -->
+<!-- ══════════════════════════════════════ -->
+
+<div style="max-width:800px;margin:0 auto;padding:24px 20px 0;">
+    <h2 style="font-size:1.1rem;font-weight:700;color:#1a1a2e;border-left:4px solid #ea580c;padding-left:12px;margin-bottom:8px;">
+        4. 気になる話題（業界外トピック）
+    </h2>
+    <p style="font-size:0.8rem;color:#6b7280;margin:0 0 16px 16px;">
+        塗装とは直接関係のないニュースですが、技術・ものづくりの話題として取り上げています。
+    </p>
+</div>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">ティアフォーと鈴与グループがコンテナトレーラの自動運転実証へ！ 港湾から高速道路まで一気通貫の幹線輸送を目指す</h2>
+    </div>
+    
+    <p class="article-summary">ティアフォーと鈴与グループが、港湾から高速道路までコンテナトレーラーを自動運転で走らせる実証実験を2027年初頭に行うと発表しました。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">https://fullload.bestcarweb.jp/ — 2026年12月14日</span>
+        <a href="https://fullload.bestcarweb.jp/news/396481" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">AI・ドローンでクマ対策、環境省が実証…NTT東日本・TOPPANなど10者が参画</h2>
+    </div>
+    
+    <p class="article-summary">環境省がNTT東日本やTOPPANなど10社と連携し、AIとドローンを使ってクマの出没を自動で検知・通報するシステムの実証実験を始めました。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニュースイッチ by 日刊工業新聞社 — 2026年12月14日</span>
+        <a href="https://newswitch.jp/p/51072" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">核融合実証向け…新菱冷熱工業、冷却水設備工事を受注</h2>
+    </div>
+    
+    <p class="article-summary">新菱冷熱工業が、核融合エネルギーの実用化を目指す企業から最終実証装置向けの冷却水設備工事を受注しました。次世代エネルギー分野での設備需要が具体化しています。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニュースイッチ by 日刊工業新聞社 — 2026年12月14日</span>
+        <a href="https://newswitch.jp/p/51078" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">抵抗成分を競合品比9分の1に低減…ローム、AIサーバー向けシリコンキャパシター量産</h2>
+    </div>
+    
+    <p class="article-summary">ロームが、AIサーバーの光通信向けに電気抵抗を競合品の9分の1に抑えた小型部品を開発し、量産を開始しました。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニュースイッチ by 日刊工業新聞社 — 2026年12月13日</span>
+        <a href="https://newswitch.jp/p/51068" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">アドバンテスト・ニコン・日立ハイテク…半導体製造装置、デバイス進化に応える価値訴求</h2>
+    </div>
+    
+    <p class="article-summary">東京ビッグサイトで開催中の半導体国際展示会「セミコン・ジャパン」で、各メーカーがAI活用や先端パッケージへの対応をテーマに最新装置を展示しています。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニュースイッチ by 日刊工業新聞社 — 2026年12月12日</span>
+        <a href="https://newswitch.jp/p/51062" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">世界初の3Dプリンタ駅ホーム、検討着手</h2>
+    </div>
+    
+    <p class="article-summary">建設用3Dプリンターを使った世界初の駅ホーム実現に向け、セレンディクスとJR西日本グループが検討を開始しました。転落時に身を守れるスペースをホーム下部に設ける構造が特徴です。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">MONOist — 2026年12月11日</span>
+        <a href="https://monoist.itmedia.co.jp/mn/articles/2612/11/news085.html" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">設計ナレッジのAI活用へ、ヤマザキマザックなど国内製造業6社で実証：メカ設計ニュース</h2>
+    </div>
+    
+    <p class="article-summary">国内製造業6社が参加し、設計現場に蓄積されたノウハウをAIで活用できる形に整理・標準化する取り組みが始まりました。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">MONOist — 2026年12月10日</span>
+        <a href="https://monoist.itmedia.co.jp/mn/articles/2612/10/news036.html" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">「ペロブスカイト太陽電池」生産コスト減…埼玉大学が新技術実用化へ、起業視野に</h2>
+    </div>
+    
+    <p class="article-summary">埼玉大学が、次世代型の「ペロブスカイト太陽電池」の製造コストを下げる新技術を開発し、起業も視野に入れた実用化を目指しています。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニュースイッチ by 日刊工業新聞社 — 2026年12月09日</span>
+        <a href="https://newswitch.jp/p/51038" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">柱･梁･壁に耐火被覆､工期3割削減…大和ハウスが吹き付けロボ小型化…｢業界最小･最軽量を実現した｣</h2>
+    </div>
+    
+    <p class="article-summary">大和ハウス工業が、建物の柱や壁に防火材を吹き付ける小型ロボットを開発し、現場での作業工期を約3割短縮することに成功しました。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニュースイッチ by 日刊工業新聞社 — 2026年12月09日</span>
+        <a href="https://newswitch.jp/p/51036" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+<article class="article-card" style="border-left:4px solid #fdba74;">
+    <div class="article-card-header">
+        
+        <span class="category-tag" style="background:#fff7ed;color:#c2410c;">💡 話題</span>
+        
+        <h2 class="article-title">ダイヘン、半導体搬送機に本格参入…年50式販売へ</h2>
+    </div>
+    
+    <p class="article-summary">ダイヘンが、大型・重量化が進む半導体基板を搬送するロボット装置の市場に本格参入し、年間50台の販売を目指します。</p>
+    
+    <div class="article-footer">
+        <span class="article-source">ニュースイッチ by 日刊工業新聞社 — 2026年12月08日</span>
+        <a href="https://newswitch.jp/p/51020" target="_blank" rel="noopener noreferrer" class="article-link">
+            記事を読む →
+        </a>
+    </div>
+</article>
+
+
+
+
+
+</main>
+
+<!-- フッター -->
+<footer class="footer">
+    <p>このレポートは Webスクレイピング + NewsAPI + Claude AI により自動生成されています。</p>
+    <p>© 2026 塗装業界ニュース自動まとめツール</p>
+</footer>
+
+</body>
+</html>
